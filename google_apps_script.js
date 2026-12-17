@@ -1,12 +1,14 @@
 /**
  * ===================================================================
- * GOOGLE APPS SCRIPT - TỰ ĐỘNG ĐỔ ĐƠN TỦ SẤY ROWANTO S8 / S6 VỀ GOOGLE SHEET
- * Tự động tạo Tab "tu_say_rowanto_s8" & tạo 7 cột chuẩn:
+ * GOOGLE APPS SCRIPT - TỰ ĐỘNG ĐỔ ĐƠN TỦ SẤY ROWANTO S8 / S6 VỀ TAB "1000đ_TS"
+ * Spreadsheet ID: 18jrRLYGmE1sjCf634iYyrXo8EUnX0H4eNHaIqzUd6hg
+ * Tự động tạo Tab "1000đ_TS" & tạo 7 cột chuẩn:
  * Thời Gian Đặt | Họ Và Tên | Số Điện Thoại | Địa Chỉ Nhận Hàng | Sản Phẩm & Giá | Ghi Chú | Địa Chỉ IP
  * ===================================================================
  */
 
-var TARGET_SHEET_NAME = "tu_say_rowanto_s8"; // Tên tab lưu đơn (tự tạo nếu chưa có)
+var SPREADSHEET_ID = "18jrRLYGmE1sjCf634iYyrXo8EUnX0H4eNHaIqzUd6hg";
+var TARGET_SHEET_NAME = "1000đ_TS";           // Tên tab lưu đơn (tự tạo nếu chưa có)
 var TELEGRAM_BOT_TOKEN = "";                  // (Tùy chọn dự phòng) Điền Bot Token nếu muốn Apps Script bắn thêm
 var TELEGRAM_CHAT_ID = "";                    // (Tùy chọn dự phòng) Điền Chat ID nhóm Telegram
 
@@ -23,25 +25,9 @@ function processOrder(e) {
   lock.tryLock(15000);
 
   try {
-    var ss = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = ss.getSheetByName(TARGET_SHEET_NAME);
-    if (!sheet) {
-      sheet = ss.insertSheet(TARGET_SHEET_NAME);
-    }
-
-    if (sheet.getLastRow() === 0) {
-      sheet.appendRow([
-        "Thời Gian Đặt",
-        "Họ Và Tên",
-        "Số Điện Thoại",
-        "Địa Chỉ Nhận Hàng",
-        "Sản Phẩm & Giá",
-        "Ghi Chú",
-        "Địa Chỉ IP"
-      ]);
-      sheet.getRange(1, 1, 1, 7).setFontWeight("bold").setBackground("#e0f2fe");
-      sheet.setFrozenRows(1);
-    }
+    var ss = SPREADSHEET_ID
+      ? SpreadsheetApp.openById(SPREADSHEET_ID)
+      : SpreadsheetApp.getActiveSpreadsheet();
 
     var p = (e && e.parameter) ? e.parameter : {};
 
@@ -57,6 +43,26 @@ function processOrder(e) {
           }
         }
       }
+    }
+
+    var sheetName = (p.sheet && String(p.sheet).trim()) ? String(p.sheet).trim() : TARGET_SHEET_NAME;
+    var sheet = ss.getSheetByName(sheetName);
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+    }
+
+    if (sheet.getLastRow() === 0) {
+      sheet.appendRow([
+        "Thời Gian Đặt",
+        "Họ Và Tên",
+        "Số Điện Thoại",
+        "Địa Chỉ Nhận Hàng",
+        "Sản Phẩm & Giá",
+        "Ghi Chú",
+        "Địa Chỉ IP"
+      ]);
+      sheet.getRange(1, 1, 1, 7).setFontWeight("bold").setBackground("#fee2e2");
+      sheet.setFrozenRows(1);
     }
 
     var time = p.time || Utilities.formatDate(new Date(), "GMT+7", "dd/MM/yyyy HH:mm:ss");
@@ -75,7 +81,7 @@ function processOrder(e) {
 
     return ContentService.createTextOutput(JSON.stringify({
       status: "success",
-      message: "Đã lưu đơn vào sheet " + TARGET_SHEET_NAME
+      message: "Đã lưu đơn vào tab " + sheetName
     })).setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
     return ContentService.createTextOutput(JSON.stringify({

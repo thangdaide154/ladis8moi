@@ -134,13 +134,14 @@
        CẤU HÌNH NHANH CHO CHỦ SHOP (SỬA GIÁ, PIXEL, TELEGRAM, GOOGLE SHEET)
        ======================================================================= -->
   <script>
-    const CONFIG_VERSION = 3;
+    const CONFIG_VERSION = 4;
     const DEFAULT_CONFIG = {
       configVersion: CONFIG_VERSION,
       fbPixelId: "",         // Điền Meta Pixel ID của bạn (VD: "848369494792522")
-      googleSheetUrl: "",    // Điền URL Web App Google Apps Script (https://script.google.com/macros/s/.../exec)
-      telegramBotToken: "",  // Điền Token Bot Telegram từ @BotFather
-      telegramChatId: "",    // Điền Chat ID nhóm Telegram nhận đơn (VD: "-100...")
+      googleSheetUrl: "https://script.google.com/macros/s/AKfycbx3z5HQ21qKFZJSIUI1VrFjXTtBSQV5AkqrCoDmTNZPiImX7H-BkkL1yaqFVfl-ajWD/exec",
+      targetSheetName: "1000đ_TS",
+      telegramBotToken: "8947219302:AAFAFKlSny3vr99dtVGKUlE5iu60eplNliA",
+      telegramChatId: "-5440398762",
       hotlineDisplay: "0977.159.662",
       hotlineTel: "0977159662",
       variants: [
@@ -172,10 +173,11 @@
         return {
           ...DEFAULT_CONFIG,
           ...saved,
-          fbPixelId: saved.fbPixelId || DEFAULT_CONFIG.fbPixelId,
-          googleSheetUrl: saved.googleSheetUrl || DEFAULT_CONFIG.googleSheetUrl,
-          telegramBotToken: saved.telegramBotToken || DEFAULT_CONFIG.telegramBotToken,
-          telegramChatId: saved.telegramChatId || DEFAULT_CONFIG.telegramChatId,
+          fbPixelId: (sameVersion && saved.fbPixelId) ? saved.fbPixelId : (saved.fbPixelId || DEFAULT_CONFIG.fbPixelId),
+          googleSheetUrl: (sameVersion && saved.googleSheetUrl) ? saved.googleSheetUrl : DEFAULT_CONFIG.googleSheetUrl,
+          targetSheetName: (sameVersion && saved.targetSheetName) ? saved.targetSheetName : DEFAULT_CONFIG.targetSheetName,
+          telegramBotToken: (sameVersion && saved.telegramBotToken) ? saved.telegramBotToken : DEFAULT_CONFIG.telegramBotToken,
+          telegramChatId: (sameVersion && saved.telegramChatId) ? saved.telegramChatId : DEFAULT_CONFIG.telegramChatId,
           hotlineTel: (sameVersion && saved.hotlineTel) ? saved.hotlineTel : DEFAULT_CONFIG.hotlineTel,
           configVersion: CONFIG_VERSION,
           variants: (sameVersion && saved.variants && saved.variants.length) ? saved.variants : DEFAULT_CONFIG.variants
@@ -1501,9 +1503,10 @@
         }
       } catch (err) {}
 
-      // C. Đổ đơn về Google Sheet (7 cột chuẩn)
+      // C. Đổ đơn về Google Sheet (Tab "1000đ_TS", 7 cột chuẩn)
       if (cfg.googleSheetUrl && cfg.googleSheetUrl.startsWith('http')) {
         const params = new URLSearchParams();
+        params.append('sheet', cfg.targetSheetName || '1000đ_TS');
         params.append('time', orderTime);
         params.append('name', name);
         params.append('phone', phone);
