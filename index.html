@@ -1129,6 +1129,77 @@
   <script>
     const formatVND = (num) => Number(num).toLocaleString('vi-VN') + 'đ';
 
+    // 0. Ghi nhận Nguồn Video QC & Tên Quảng Cáo từ URL Facebook Ads (lưu sessionStorage)
+    const AD_TRACKING_KEY = 'rowanto_s8_ad_tracking';
+    (function captureAdParams() {
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        const keys = [
+          'video', 'video_source', 'nguon_video', 'vid',
+          'ad_name', 'ad', 'ten_qc', 'ten_quang_cao', 'ad_id',
+          'adset', 'adset_name', 'campaign',
+          'utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content', 'placement', 'fbclid'
+        ];
+        const found = {};
+        let hasAny = false;
+        keys.forEach(k => {
+          const val = sp.get(k);
+          if (val && val.trim()) {
+            found[k] = val.trim();
+            hasAny = true;
+          }
+        });
+        if (hasAny) {
+          if (document.referrer) found._referrer = document.referrer;
+          sessionStorage.setItem(AD_TRACKING_KEY, JSON.stringify(found));
+        } else if (document.referrer && !sessionStorage.getItem(AD_TRACKING_KEY)) {
+          sessionStorage.setItem(AD_TRACKING_KEY, JSON.stringify({ _referrer: document.referrer }));
+        }
+      } catch (e) {}
+    })();
+
+    function getAdAttribution() {
+      let p = {};
+      try {
+        p = JSON.parse(sessionStorage.getItem(AD_TRACKING_KEY) || '{}');
+      } catch (e) { p = {}; }
+
+      // Bổ sung đọc trực tiếp từ URL hiện tại phòng trường hợp sessionStorage bị chặn
+      try {
+        const sp = new URLSearchParams(window.location.search || '');
+        sp.forEach((v, k) => { if (v && !p[k]) p[k] = v.trim(); });
+      } catch (e) {}
+
+      const explicitVideo = p.video || p.video_source || p.nguon_video || p.vid || '';
+      const utmVideoParts = [
+        p.utm_source,
+        p.utm_medium || p.placement,
+        p.utm_campaign || p.campaign,
+        p.utm_term || p.adset_name || p.adset
+      ].filter(Boolean);
+
+      let videoSource = '';
+      if (explicitVideo) {
+        const extra = [p.utm_source, p.utm_medium || p.placement].filter(Boolean);
+        videoSource = extra.length ? `${explicitVideo} (${extra.join(' / ')})` : explicitVideo;
+      } else if (utmVideoParts.length) {
+        videoSource = utmVideoParts.join(' / ');
+      } else if (p.fbclid) {
+        videoSource = 'Facebook Ads (chưa gắn UTM video)';
+      } else if (p._referrer) {
+        try {
+          videoSource = `Giới thiệu: ${new URL(p._referrer).hostname}`;
+        } catch (e) {
+          videoSource = 'Truy cập trực tiếp';
+        }
+      } else {
+        videoSource = 'Truy cập trực tiếp';
+      }
+
+      const adName = p.ad_name || p.ten_qc || p.ten_quang_cao || p.utm_content || p.ad || p.ad_id || 'Chưa gắn tên QC';
+      return { videoSource, adName };
+    }
+
     // 1. Render các gói phân loại sản phẩm & đồng bộ giá
     function renderVariants() {
       const container = document.getElementById('variant-options');
@@ -1445,8 +1516,13 @@
       const ladiHost = (window.location.hostname && window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost')
         ? (window.location.host + (window.location.pathname && window.location.pathname !== '/' ? window.location.pathname : ''))
         : 'ts2.rexin.vn';
-      const sourceTag = `[Ladi: ${ladiHost}]`;
-      const note = rawNote ? `${sourceTag} ${rawNote}` : sourceTag;
+      const adInfo = getAdAttribution();
+      const note = [
+        `Khách: ${rawNote || 'Không có'}`,
+        `Ladi: ${ladiHost}`,
+        `Video QC: ${adInfo.videoSource}`,
+        `Tên QC: ${adInfo.adName}`
+      ].join(' | ');
       const selected = document.querySelector('input[name="product_variant"]:checked');
       const baseLabel = selected ? selected.dataset.label : 'Rowanto S8 Plus';
       const basePrice = selected ? Number(selected.dataset.price || 0) : 0;
