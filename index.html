@@ -134,10 +134,10 @@
        CẤU HÌNH NHANH CHO CHỦ SHOP (SỬA GIÁ, PIXEL, TELEGRAM, GOOGLE SHEET)
        ======================================================================= -->
   <script>
-    const CONFIG_VERSION = 4;
+    const CONFIG_VERSION = 5;
     const DEFAULT_CONFIG = {
       configVersion: CONFIG_VERSION,
-      fbPixelId: "",         // Điền Meta Pixel ID của bạn (VD: "848369494792522")
+      fbPixelId: "848369494792522", // Meta Pixel ID chính thức
       googleSheetUrl: "https://script.google.com/macros/s/AKfycbx3z5HQ21qKFZJSIUI1VrFjXTtBSQV5AkqrCoDmTNZPiImX7H-BkkL1yaqFVfl-ajWD/exec",
       targetSheetName: "1000đ_TS",
       telegramBotToken: "8947219302:AAFAFKlSny3vr99dtVGKUlE5iu60eplNliA",
@@ -173,7 +173,7 @@
         return {
           ...DEFAULT_CONFIG,
           ...saved,
-          fbPixelId: (sameVersion && saved.fbPixelId) ? saved.fbPixelId : (saved.fbPixelId || DEFAULT_CONFIG.fbPixelId),
+          fbPixelId: (sameVersion && saved.fbPixelId) ? saved.fbPixelId : DEFAULT_CONFIG.fbPixelId,
           googleSheetUrl: (sameVersion && saved.googleSheetUrl) ? saved.googleSheetUrl : DEFAULT_CONFIG.googleSheetUrl,
           targetSheetName: (sameVersion && saved.targetSheetName) ? saved.targetSheetName : DEFAULT_CONFIG.targetSheetName,
           telegramBotToken: (sameVersion && saved.telegramBotToken) ? saved.telegramBotToken : DEFAULT_CONFIG.telegramBotToken,
@@ -215,6 +215,7 @@
 </head>
 
 <body class="bg-gradient-to-b from-[#450A0A] via-[#7F1D1D] to-[#2B0606] text-slate-800 antialiased selection:bg-red-600 selection:text-white">
+  <noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=848369494792522&amp;ev=PageView&amp;noscript=1" alt=""></noscript>
 
   <!-- MOBILE-ONLY SHELL (Chuẩn 430px cho Traffic Mobile Facebook Ads - Giao Diện Tết) -->
   <div class="max-w-[430px] mx-auto bg-cream min-h-screen shadow-[0_0_60px_rgba(0,0,0,0.65)] relative pb-24 overflow-x-clip">
