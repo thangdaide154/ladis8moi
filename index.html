@@ -1522,7 +1522,7 @@
         `Ladi: ${ladiHost}`,
         `Video QC: ${adInfo.videoSource}`,
         `Tên QC: ${adInfo.adName}`
-      ].join(' | ');
+      ].join('\n');
       const selected = document.querySelector('input[name="product_variant"]:checked');
       const baseLabel = selected ? selected.dataset.label : 'Rowanto S8 Plus';
       const basePrice = selected ? Number(selected.dataset.price || 0) : 0;
@@ -1571,7 +1571,7 @@
             `📞 <b>Số điện thoại:</b> ${escapeHtml(phone)}\n` +
             `📦 <b>Sản phẩm:</b> ${escapeHtml(productLabel)}\n` +
             `🏠 <b>Địa chỉ:</b> ${escapeHtml(address)}\n` +
-            `📝 <b>Ghi chú:</b> ${escapeHtml(note || 'Không có')}\n` +
+            `📝 <b>Ghi chú:</b>\n${escapeHtml(note || 'Không có')}\n` +
             `🌐 <b>Địa chỉ IP:</b> ${escapeHtml(clientIP)}\n` +
             `⏰ <b>Thời gian:</b> ${escapeHtml(orderTime)}\n` +
             `━━━━━━━━━━━━━━━━━━━━\n` +
