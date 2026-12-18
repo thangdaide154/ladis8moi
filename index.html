@@ -1441,7 +1441,12 @@
       const name = document.getElementById('cust-name').value.trim();
       const phone = document.getElementById('cust-phone').value.trim();
       const address = document.getElementById('cust-address').value.trim();
-      const note = document.getElementById('cust-note').value.trim();
+      const rawNote = document.getElementById('cust-note').value.trim();
+      const ladiHost = (window.location.hostname && window.location.hostname !== '127.0.0.1' && window.location.hostname !== 'localhost')
+        ? (window.location.host + (window.location.pathname && window.location.pathname !== '/' ? window.location.pathname : ''))
+        : 'ts2.rexin.vn';
+      const sourceTag = `[Ladi: ${ladiHost}]`;
+      const note = rawNote ? `${sourceTag} ${rawNote}` : sourceTag;
       const selected = document.querySelector('input[name="product_variant"]:checked');
       const baseLabel = selected ? selected.dataset.label : 'Rowanto S8 Plus';
       const basePrice = selected ? Number(selected.dataset.price || 0) : 0;
